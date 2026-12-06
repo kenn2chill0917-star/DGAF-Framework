@@ -59,3 +59,22 @@ def test_live_regression_job_is_blocking() -> None:
 
     live_job = workflow["jobs"]["live-regression"]
     assert live_job.get("continue-on-error", False) is False
+
+
+def test_live_regression_skips_protected_checks_without_bypass_secret() -> None:
+    workflow_text = (REPO_ROOT / ".github/workflows/regression.yml").read_text(encoding="utf-8")
+    workflow = yaml.safe_load(workflow_text)
+
+    assert "Require runtime bypass credential" not in workflow_text
+    assert "Skipping protected live checks and running non-authenticated path only." in workflow_text
+
+    steps = workflow["jobs"]["live-regression"]["steps"]
+    steps_by_name = {step.get("name"): step for step in steps if "name" in step}
+
+    assert steps_by_name["Determine runtime bypass credential availability"]["id"] == "bypass_gate"
+    assert (
+        steps_by_name["Skip protected live checks when bypass secret is missing"]["if"]
+        == "steps.bypass_gate.outputs.has_bypass != 'true'"
+    )
+    for protected_step in ("Health preflight", "30-turn live regression", "Audit log check"):
+        assert steps_by_name[protected_step]["if"] == "steps.bypass_gate.outputs.has_bypass == 'true'"
