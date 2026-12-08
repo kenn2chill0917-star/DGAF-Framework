@@ -281,6 +281,8 @@ The current audit execution is bound to protected `main` `3ba57706b75ed32d1cbae0
 
 The audit preserves the canonical boundary: **PRE-FREEZE / FAIL-CLOSED / NOT AUTHORIZED / N=0**.
 
+**CI reproducibility follow-up:** The historical [dependency-lock issue](https://github.com/ndrorchestration/Agentic-Governance-Orchestrator/issues/943) is closed. Governance CI and PPTL CI install their primary Python test dependencies from a hash-verified Python 3.12 lock, and the Python Tests workflow has hash-verified locks for its supported CI matrix. These locks pin and hash setuptools. This does not cover every workflow: the standalone live regression and deployment checks still pin `httpx` directly without a hash-locked transitive dependency set.
+
 ## Protected-main repository state
 
 **Historical reconciliation checkpoint:** the paragraph below was refreshed against protected `main` `92bc930bdd84f6c4258852e764d3e42019e41342` after accepted PR #928. It is retained as event-time provenance and is not the current protected-main identity; current source identity must be read from Git at use time.

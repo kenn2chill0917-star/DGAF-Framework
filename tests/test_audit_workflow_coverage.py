@@ -23,6 +23,15 @@ def test_workflow_coverage_scanner_reports_current_unmapped_definitions():
     assert unmapped == sorted(unmapped)
 
 
+def test_exact_source_runtime_family_maps_deploy_and_standalone_regression():
+    catalog = load_catalog(CATALOG_PATH)
+    runtime = next(audit for audit in catalog["audits"] if audit["id"] == "AUD-RUNTIME-LIVE")
+    workflows = {".github/workflows/deploy.yml", ".github/workflows/regression.yml"}
+
+    assert workflows <= set(runtime["implementation"])
+    assert workflows.isdisjoint(_collect_unmapped_workflows(REPO_ROOT, catalog))
+
+
 def test_workflow_coverage_scanner_accepts_catalog_mapping_by_exact_implementation_path(tmp_path):
     workflows = tmp_path / ".github" / "workflows"
     workflows.mkdir(parents=True)

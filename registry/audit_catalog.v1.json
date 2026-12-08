@@ -189,18 +189,18 @@
       "owner": "DGAF deployment/runtime verification lane",
       "implementation": [
         "scripts/verify_deployment.sh",
+        ".github/workflows/deploy.yml",
         ".github/workflows/regression.yml",
         "tests/test_vercel_runtime_identity_hygiene.py",
         "tests/test_live_regression_endpoint_binding.py"
       ],
       "trigger": [
-        "deployment",
-        "push",
-        "manual verification"
+        "push to main or workflow_dispatch: deployment classification, then deploy and verify jobs for selected changes",
+        "schedule or workflow_dispatch: standalone live-regression job"
       ],
       "blocking": true,
       "evidence": [
-        "deployment identity",
+        "deployment-provenance artifact from the deploy job, bound to the workflow source SHA and Vercel deployment ID",
         "source SHA binding",
         "health/readback results",
         "regression/audit evidence",
@@ -220,6 +220,8 @@
       "fail_behavior": "FAIL_CLOSED_ON_MISSING_OR_MISMATCHED_SOURCE_RUNTIME_BINDING",
       "independence": "CROSS_PROVIDER_BUT_NOT_INDEPENDENT_VALIDATION",
       "known_gaps": [
+        "The standalone regression job can check a configured URL but does not establish exact-source binding. A missing bypass credential yields SKIPPED / NOT VERIFIED there; the deployment workflow requires the credential.",
+        "This mapping describes runtime assurance, not a required pull-request status context or a rollback guarantee.",
         "Current source has advanced beyond the last fully reconciled historical runtime; #767 controls warning-contract reconciliation on a future exact-source deployment."
       ],
       "lifecycle": "CURRENT"
