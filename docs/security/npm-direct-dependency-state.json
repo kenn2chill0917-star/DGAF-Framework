@@ -3,7 +3,7 @@
   "evidence_class": "NPM_DIRECT_DEPENDENCY_STATE_V1",
   "purpose": "Fail-closed declaration of the exact root npm dependency surface. Any direct dependency change must deliberately update this record and re-pass NPM Lockfile Validation.",
   "dependencies": {
-    "next": "16.3.8",
+    "next": "16.4.5",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
