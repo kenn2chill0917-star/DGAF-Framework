@@ -59,3 +59,29 @@ def test_live_regression_job_is_blocking() -> None:
 
     live_job = workflow["jobs"]["live-regression"]
     assert live_job.get("continue-on-error", False) is False
+
+
+def test_live_regression_job_requires_secret_preflight_output() -> None:
+    workflow = yaml.safe_load((REPO_ROOT / ".github/workflows/regression.yml").read_text(encoding="utf-8"))
+
+    live_job = workflow["jobs"]["live-regression"]
+    assert live_job["needs"] == "live-regression-preflight"
+    condition = live_job["if"]
+    assert "github.event_name == 'schedule'" in condition
+    assert "github.event_name == 'workflow_dispatch'" in condition
+    assert "needs.live-regression-preflight.outputs.bypass_secret_present == 'true'" in condition
+
+
+def test_live_regression_preflight_warns_instead_of_failing_when_secret_missing() -> None:
+    workflow = yaml.safe_load((REPO_ROOT / ".github/workflows/regression.yml").read_text(encoding="utf-8"))
+
+    preflight_job = workflow["jobs"]["live-regression-preflight"]
+    assert "github.event_name == 'schedule'" in preflight_job["if"]
+    assert "github.event_name == 'workflow_dispatch'" in preflight_job["if"]
+    assert (
+        preflight_job["outputs"]["bypass_secret_present"]
+        == "${{ steps.secret-check.outputs.bypass_secret_present }}"
+    )
+    run_script = preflight_job["steps"][0]["run"]
+    assert 'echo "bypass_secret_present=false" >> "$GITHUB_OUTPUT"' in run_script
+    assert "::warning::Skipping live regression because VERCEL_AUTOMATION_BYPASS_SECRET is not set." in run_script

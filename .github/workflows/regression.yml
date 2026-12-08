@@ -46,12 +46,35 @@ jobs:
           assert psi_cubic_check(), f'PSI cubic FAIL: PSI={PSI}'
           print(f'PSI cubic OK: PSI={PSI:.10f}')
           EOF
-  live-regression:
-    name: Live Regression (Vercel)
+  live-regression-preflight:
+    name: Live Regression Secret Preflight
     runs-on: ubuntu-latest
     if: >
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch'
+    env:
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    outputs:
+      bypass_secret_present: ${{ steps.secret-check.outputs.bypass_secret_present }}
+    steps:
+      - id: secret-check
+        run: |
+          set -euo pipefail
+          if [ -n "${VERCEL_AUTOMATION_BYPASS_SECRET:-}" ]; then
+            echo "bypass_secret_present=true" >> "$GITHUB_OUTPUT"
+            echo "VERCEL_AUTOMATION_BYPASS_SECRET configured; live regression will run."
+          else
+            echo "bypass_secret_present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping live regression because VERCEL_AUTOMATION_BYPASS_SECRET is not set."
+          fi
+  live-regression:
+    name: Live Regression (Vercel)
+    runs-on: ubuntu-latest
+    needs: live-regression-preflight
+    if: >
+      (github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch') &&
+      needs.live-regression-preflight.outputs.bypass_secret_present == 'true'
     env:
       DGAF_URL: >-
         ${{ inputs.dgaf_url ||
