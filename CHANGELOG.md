@@ -4,6 +4,16 @@
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- Standalone Vercel regression reports skipped runs as not verified and uploads only generated reports. Deployment verification still requires its bypass credential.
+- UI validation now runs for shared code, static assets, and build/deployment inputs. Removed the unused `next lint` script, which Next.js 16 no longer provides.
+- Mapped the Vercel deployment workflow in the partial assurance catalog without treating standalone runtime checks as exact-source verification.
+
+---
+
 ## [2026-11-16] — README Repair & Markdown Paste-Hygiene Gate
 
 ### Documentation repair
